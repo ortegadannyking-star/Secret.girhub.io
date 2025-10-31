@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Special Message</title>
+  <style>
+    body {
+      background-color: #000;
+      color: cyan;
+      font-family: 'Courier New', monospace;
+      padding: 40px;
+      font-size: 18px;
+      white-space: pre-line;
+    }
+
+    #chat {
+      max-width: 700px;
+      margin: auto;
+      line-height: 1.6;
+    }
+
+    .input-box {
+      margin-top: 20px;
+    }
+
+    input {
+      background-color: #111;
+      color: white;
+      border: 1px solid cyan;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 5px;
+      width: 200px;
+    }
+
+    button {
+      background-color: cyan;
+      color: black;
+      border: none;
+      padding: 10px 15px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-left: 10px;
+    }
+
+    button:hover {
+      background-color: white;
+    }
+
+    .highlight {
+      color: yellow;
+    }
+
+    .love {
+      color: magenta;
+    }
+
+    .gray {
+      color: gray;
+    }
+
+    .green {
+      color: lime;
+    }
+  </style>
+</head>
+<body>
+  <div id="chat"></div>
+
+  <div class="input-box" id="inputBox" style="display:none;">
+    <input type="text" id="userInput" placeholder="Type here..." />
+    <button id="sendBtn">Send</button>
+  </div>
+
+  <script>
+    const chat = document.getElementById('chat');
+    const inputBox = document.getElementById('inputBox');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function typeWriter(text, colorClass = '', delay = 50) {
+      return new Promise((resolve) => {
+        const span = document.createElement('span');
+        if (colorClass) span.classList.add(colorClass);
+        chat.appendChild(span);
+        let i = 0;
+        const interval = setInterval(() => {
+          span.textContent += text.charAt(i);
+          i++;
+          if (i >= text.length) {
+            clearInterval(interval);
+            chat.appendChild(document.createElement('br'));
+            resolve();
+          }
+        }, delay);
+      });
+    }
+
+    async function main() {
+      await typeWriter("Hello!", '', 80);
+      await typeWriter("There's something special I want to share with you.", '', 50);
+
+      await askYesNo("Do you want to know the message? (Yes/No):", async () => {
+        await typeWriter("That's okay! Whenever you're ready, type 'Yes'.", '', 40);
+      });
+
+      const confirm = await askYesNo("Once you say 'Yes,' there's no going back! Are you sure you want to proceed? (Yes/No):");
+      if (!confirm) {
+        await typeWriter("No worries! The message will be here when you are. Have a great day!", "highlight", 50);
+        return;
+      }
+
+      chat.innerHTML = ""; // Clear screen
+      await typeWriter("~ MESSAGE REVEALED ~", "green", 150);
+      await sleep(1500);
+
+      await typeWriter("I just want to let you know that I find you **attractive and cute**...", "highlight", 80);
+      await typeWriter("I have to admit, I can't stop thinking about you...", "highlight", 80);
+      await typeWriter("Guess you've captured my thoughts completely.", "highlight", 80);
+      await typeWriter("And..........", "love", 120);
+      await typeWriter("I **like** you.", "love", 150);
+
+      await typeWriter("But.......!", '', 100);
+      await typeWriter("I also like your flaws...", '', 100);
+      await typeWriter("Your imperfection...", '', 100);
+      await typeWriter("Your personality...", '', 100);
+      await typeWriter("Your vibe...", '', 100);
+      await typeWriter("Your style...", '', 100);
+      await typeWriter("Your worst...", '', 100);
+      await typeWriter("And most of all, your smile!", '', 100);
+
+      await typeWriter("No pressure. I just needed to get this out of my head for my peace of mind.", "gray", 40);
+      await typeWriter("- Secret Admirer", "gray", 80);
+      await typeWriter("\n(Click or tap anywhere to close...)");
+
+      document.body.addEventListener('click', () => {
+        location.reload();
+      });
+    }
+
+    function askYesNo(question, onNo) {
+      return new Promise((resolve) => {
+        typeWriter("\n" + question, '', 40).then(() => {
+          inputBox.style.display = 'block';
+          userInput.value = '';
+          userInput.focus();
+
+          const handleResponse = () => {
+            const answer = userInput.value.trim().toLowerCase();
+            inputBox.style.display = 'none';
+            if (answer === 'yes') {
+              resolve(true);
+            } else {
+              if (onNo) onNo();
+              resolve(false);
+            }
+          };
+
+          sendBtn.onclick = handleResponse;
+          userInput.onkeypress = (e) => {
+            if (e.key === 'Enter') handleResponse();
+          };
+        });
+      });
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    main();
+  </script>
+</body>
+</html>
